@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strconv"
 )
 
 type Todo struct {
@@ -33,6 +34,21 @@ func saveTodos(todos []Todo){
 	}
 	os.WriteFile(filename,data,0644)
 }
+func deleteTodo(todos []Todo,id int)([]Todo, bool){
+	index := -1
+	for i, todo := range todos{
+		if todo.ID == id {
+			index = i
+			break
+		}
+	}
+	if index == -1 {
+		return  todos, false
+	}
+	todos = append(todos[:index], todos[index+1:]...)
+	return todos, true
+}
+
 
 func createTodo(todos []Todo,title  string)[]Todo{
 	id := 1
@@ -43,12 +59,13 @@ func createTodo(todos []Todo,title  string)[]Todo{
 	todo := Todo{
 		ID : id,
 		Title : title,
-		Done : false
+		Done : false,
 	}
 	return append(todos, todo)
 }
 
 func main(){
+	todos := viewTodo()
 
 	if len(os.Args) < 2 {
 		fmt.Println("Usage : todo <command>")
@@ -59,13 +76,41 @@ func main(){
 
 	switch command{
 	case "add" :
-		id := os.Args[2]
-		fmt.Println("Adding",id)
+		 if len(os.Args) < 3 {
+            fmt.Println("Usage: todo add <title>")
+            return
+        }
+        title := os.Args[2]
+        todos = createTodo(todos, title)
+        saveTodos(todos)
+        fmt.Println("Added:", title)
 	case "list" :
-		fmt.Println("Listing data")
+		if len(todos) == 0 {
+			fmt.Println("No Todos")
+			return
+		}
+		for _,todo := range  todos{
+			status := "[ ]"
+			if todo.Done {
+				status = "[x]"
+			}
+			fmt.Printf("%s %d. %s\n",status,todo.ID,todo.Title)
+		}
+
 	case "delete" :
-		id := os.Args[2]
-		fmt.Println("Adding",id)
+		  if len(os.Args) < 3 {
+            fmt.Println("Usage: todo delete <id>")
+            return
+        }
+        id, _ := strconv.Atoi(os.Args[2])
+        var ok bool
+        todos, ok = deleteTodo(todos, id)
+        if ok {
+            saveTodos(todos)
+            fmt.Println("Deleted todo:", id)
+        } else {
+            fmt.Println("Todo not found:", id)
+        }
 	case "done" :
 		id := os.Args[2]
 		fmt.Println("Done",id)
