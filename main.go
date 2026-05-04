@@ -63,7 +63,21 @@ func createTodo(todos []Todo,title  string)[]Todo{
 	}
 	return append(todos, todo)
 }
+func updateDoneTodo(todos []Todo, id int)([]Todo,bool){
+	index := -1
+	for i, todo := range todos{
+		if todo.ID == id {
+			index = i
+			break
+		}
+	}
+	if index == -1 {
+		return  todos, false
+	}
 
+	todos[index].Done = true
+	return todos,true
+}
 func main(){
 	todos := viewTodo()
 
@@ -76,14 +90,14 @@ func main(){
 
 	switch command{
 	case "add" :
-		 if len(os.Args) < 3 {
-            fmt.Println("Usage: todo add <title>")
-            return
-        }
-        title := os.Args[2]
-        todos = createTodo(todos, title)
-        saveTodos(todos)
-        fmt.Println("Added:", title)
+		if len(os.Args) < 3 {
+			fmt.Println("Usage: todo add <title>")
+			return
+		}
+		title := os.Args[2]
+		todos = createTodo(todos, title)
+		saveTodos(todos)
+		fmt.Println("Added:", title)
 	case "list" :
 		if len(todos) == 0 {
 			fmt.Println("No Todos")
@@ -98,21 +112,34 @@ func main(){
 		}
 
 	case "delete" :
-		  if len(os.Args) < 3 {
-            fmt.Println("Usage: todo delete <id>")
-            return
-        }
-        id, _ := strconv.Atoi(os.Args[2])
-        var ok bool
-        todos, ok = deleteTodo(todos, id)
-        if ok {
-            saveTodos(todos)
-            fmt.Println("Deleted todo:", id)
-        } else {
-            fmt.Println("Todo not found:", id)
-        }
+		if len(os.Args) < 3 {
+			fmt.Println("Usage: todo delete <id>")
+			return
+		}
+		id, _ := strconv.Atoi(os.Args[2])
+		var ok bool
+		todos, ok = deleteTodo(todos, id)
+		if ok {
+			saveTodos(todos)
+			fmt.Println("Deleted todo:", id)
+		} else {
+			fmt.Println("Todo not found:", id)
+		}
 	case "done" :
-		id := os.Args[2]
-		fmt.Println("Done",id)
+		if len(os.Args) < 3 {
+			fmt.Println("Usage: todo done <id>")
+			return
+		}
+		id, _ := strconv.Atoi(os.Args[2])
+		var ok bool
+		todos, ok = updateDoneTodo(todos, id)
+		if  ok {
+
+			saveTodos(todos)
+			fmt.Println("Updated Status!")
+		}else{
+			fmt.Println("Todo not found:", id)
+		}
+
 	}
 }
